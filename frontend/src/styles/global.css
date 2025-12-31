@@ -1,0 +1,58 @@
+/* RTL Styles */
+
+html {
+  direction: rtl;
+  text-align: right;
+}
+
+body {
+  margin: 0;
+  font-family: 'Vazir', 'Arial', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  direction: rtl;
+  text-align: right;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* Ant Design RTL Adjustments */
+.ant-menu {
+  direction: rtl;
+  text-align: right;
+}
+
+.ant-layout-sider {
+  direction: rtl;
+  text-align: right;
+}
+
+.ant-form-item-label {
+  text-align: right;
+}
+
+.ant-input,
+.ant-input-number,
+.ant-select {
+  direction: rtl;
+  text-align: right;
+}
+
+.ant-table {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Custom Global Styles */
+.container {
+  direction: rtl;
+  text-align: right;
+}
+
+.content-wrapper {
+  padding: 24px;
+  direction: rtl;
+  text-align: right;
+}
