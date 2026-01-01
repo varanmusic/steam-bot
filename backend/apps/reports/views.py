@@ -2,6 +2,7 @@
 Views for Report model.
 """
 
+from datetime import datetime
 from rest_framework import viewsets, filters, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -21,7 +22,7 @@ class ReportViewSet(viewsets.ModelViewSet):
     """
     queryset = Report.objects.all()
     serializer_class = ReportSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = []  # Allow unauthenticated access
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['report_type', 'created_by']
     search_fields = ['title', 'description']
@@ -30,7 +31,11 @@ class ReportViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         """Create report with current user as creator."""
-        serializer.save(created_by=self.request.user)
+        # Allow creating reports without authentication
+        if self.request.user and self.request.user.is_authenticated:
+            serializer.save(created_by=self.request.user)
+        else:
+            serializer.save()
     
     @action(detail=False, methods=['get'])
     def customer_summary(self, request):
@@ -76,6 +81,3 @@ class ReportViewSet(viewsets.ModelViewSet):
             'data': data,
             'generated_at': str(datetime.now()),
         })
-
-
-from datetime import datetime

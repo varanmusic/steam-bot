@@ -70,11 +70,8 @@ urlpatterns = [
     # API v1 root
     path('api/v1/', api_v1_root, name='api_v1_root'),
     
-    # API endpoints
-    path('api/v1/users/', UserViewSet.as_view({'get': 'list', 'post': 'create'}), name='user-list'),
-    path('api/v1/customers/', CustomerViewSet.as_view({'get': 'list', 'post': 'create'}), name='customer-list'),
-    path('api/v1/orders/', OrderViewSet.as_view({'get': 'list', 'post': 'create'}), name='order-list'),
-    path('api/v1/reports/', ReportViewSet.as_view({'get': 'list', 'post': 'create'}), name='report-list'),
+    # API endpoints - use router to include all actions including statistics
+    path('api/v1/', include(router.urls)),
     
     # Authentication
     path('api/v1/auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),

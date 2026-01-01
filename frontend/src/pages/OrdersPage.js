@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Table, Button, Space, Modal, Form, Input, Select, message, Card, Row, Col, DatePicker } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { orderAPI, customerAPI } from '../api/endpoints';
-import { formatJalaliDate } from '../utils/jalaliDate';
 
 const OrdersPage = () => {
   const [orders, setOrders] = useState([]);
@@ -17,9 +16,12 @@ const OrdersPage = () => {
     setLoading(true);
     try {
       const response = await orderAPI.list();
-      setOrders(response.data);
+      // Ensure data is always an array
+      const data = response.data;
+      setOrders(Array.isArray(data) ? data : (data?.results || []));
     } catch (error) {
       message.error('خطا در بارگذاری سفارشات');
+      setOrders([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
@@ -28,9 +30,12 @@ const OrdersPage = () => {
   const fetchCustomers = async () => {
     try {
       const response = await customerAPI.list();
-      setCustomers(response.data);
+      // Ensure data is always an array
+      const data = response.data;
+      setCustomers(Array.isArray(data) ? data : (data?.results || []));
     } catch (error) {
       console.error('Error fetching customers:', error);
+      setCustomers([]); // Set empty array on error
     }
   };
 
@@ -223,7 +228,7 @@ const OrdersPage = () => {
 
       <Modal
         title={editingId ? 'ویرایش سفارش' : 'سفارش جدید'}
-        visible={isModalVisible}
+        open={isModalVisible}
         onOk={handleModalOk}
         onCancel={() => setIsModalVisible(false)}
         okText="ذخیره"

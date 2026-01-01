@@ -8,11 +8,11 @@ import { setRTLDirection } from './utils/rtl';
 import './styles/global.css';
 
 // Pages
-import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import CustomersPage from './pages/CustomersPage';
 import OrdersPage from './pages/OrdersPage';
 import ReportsPage from './pages/ReportsPage';
+import SettingsPage from './pages/SettingsPage';
 import ProtectedLayout from './components/ProtectedLayout';
 
 function App() {
@@ -24,9 +24,15 @@ function App() {
   return (
     <Provider store={store}>
       <ConfigProvider locale={faIR}>
-        <Router>
+        <Router
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
           <Routes>
-            <Route path="/login" element={<LoginPage />} />
+            {/* Login route disabled - redirect to dashboard */}
+            <Route path="/login" element={<Navigate to="/" replace />} />
             
             <Route
               path="/"
@@ -60,6 +66,15 @@ function App() {
               element={
                 <ProtectedLayout>
                   <ReportsPage />
+                </ProtectedLayout>
+              }
+            />
+
+            <Route
+              path="/settings"
+              element={
+                <ProtectedLayout>
+                  <SettingsPage />
                 </ProtectedLayout>
               }
             />

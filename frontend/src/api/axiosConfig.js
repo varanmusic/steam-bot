@@ -25,11 +25,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use((response) => {
   return response;
 }, (error) => {
+  // Login disabled - no redirect on 401 errors
+  // Just log the error if needed
   if (error.response?.status === 401) {
-    // Token expired, logout user
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    window.location.href = '/login';
+    console.warn('Unauthorized request - login is disabled');
   }
   return Promise.reject(error);
 });

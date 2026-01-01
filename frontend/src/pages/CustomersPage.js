@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Space, Modal, Form, Input, Select, message, Card, Row, Col } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { customerAPI } from '../api/endpoints';
 import { formatJalaliDate } from '../utils/jalaliDate';
 
@@ -16,9 +16,12 @@ const CustomersPage = () => {
     setLoading(true);
     try {
       const response = await customerAPI.list();
-      setCustomers(response.data);
+      // Ensure data is always an array
+      const data = response.data;
+      setCustomers(Array.isArray(data) ? data : (data?.results || []));
     } catch (error) {
       message.error('خطا در بارگذاری مشتریان');
+      setCustomers([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
@@ -189,7 +192,7 @@ const CustomersPage = () => {
 
       <Modal
         title={editingId ? 'ویرایش مشتری' : 'مشتری جدید'}
-        visible={isModalVisible}
+        open={isModalVisible}
         onOk={handleModalOk}
         onCancel={() => setIsModalVisible(false)}
         okText="ذخیره"

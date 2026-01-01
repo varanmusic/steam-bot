@@ -1,9 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { getUser } from '../../utils/auth';
+import { getUser } from '../utils/auth';
 
 const initialState = {
-  user: getUser(),
-  isAuthenticated: !!getUser(),
+  user: getUser() || { username: 'admin', first_name: 'Admin', last_name: 'User' },
+  isAuthenticated: true, // Always authenticated - login disabled
   loading: false,
   error: null,
 };
