@@ -1,13 +1,20 @@
+/* Vazir Font Import */
+@import url('https://fonts.googleapis.com/css2?family=Vazir:wght@300;400;500;700&display=swap');
+
 /* RTL Styles */
+* {
+  font-family: 'Vazir', 'Arial', 'Tahoma', sans-serif !important;
+}
 
 html {
   direction: rtl;
   text-align: right;
+  font-family: 'Vazir', 'Arial', 'Tahoma', sans-serif;
 }
 
 body {
   margin: 0;
-  font-family: 'Vazir', 'Arial', sans-serif;
+  font-family: 'Vazir', 'Arial', 'Tahoma', sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   direction: rtl;
@@ -53,6 +60,32 @@ code {
 
 .content-wrapper {
   padding: 24px;
+  direction: rtl;
+  text-align: right;
+}
+
+/* Vazir Font for all elements */
+.ant-typography,
+.ant-menu-item,
+.ant-btn,
+.ant-input,
+.ant-select,
+.ant-table,
+.ant-card,
+.ant-form-item-label,
+.ant-modal-title,
+.ant-alert-message,
+.ant-alert-description,
+.ant-steps-item-title,
+.ant-steps-item-description {
+  font-family: 'Vazir', 'Arial', 'Tahoma', sans-serif !important;
+  direction: rtl;
+  text-align: right;
+}
+
+/* Ensure all text is right-aligned */
+h1, h2, h3, h4, h5, h6, p, span, div, label, a {
+  font-family: 'Vazir', 'Arial', 'Tahoma', sans-serif !important;
   direction: rtl;
   text-align: right;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout, Card, Row, Col, Statistic, Spin } from 'antd';
-import { UserOutlined, ShoppingOutlined, FileTextOutlined, MessageOutlined } from '@ant-design/icons';
+import { UserOutlined, ShoppingOutlined } from '@ant-design/icons';
 import { customerAPI, orderAPI } from '../api/endpoints';
 
 const { Content } = Layout;
@@ -35,10 +35,12 @@ const DashboardPage = () => {
   }, []);
 
   return (
-    <Content style={{ padding: '24px', direction: 'rtl' }}>
+    <Content style={{ padding: '24px', direction: 'rtl', fontFamily: "'Vazir', 'Arial', sans-serif" }}>
       <Spin spinning={loading}>
         <div style={{ marginBottom: '24px' }}>
-          <h1>داشبورد</h1>
+          <h1 style={{ fontFamily: "'Vazir', 'Arial', sans-serif", direction: 'rtl', textAlign: 'right' }}>
+            داشبورد
+          </h1>
         </div>
 
         <Row gutter={[16, 16]}>

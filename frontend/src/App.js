@@ -13,6 +13,7 @@ import CustomersPage from './pages/CustomersPage';
 import OrdersPage from './pages/OrdersPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
+import WhatsAppChatPage from './pages/WhatsAppChatPage';
 import ProtectedLayout from './components/ProtectedLayout';
 
 function App() {
@@ -75,6 +76,15 @@ function App() {
               element={
                 <ProtectedLayout>
                   <SettingsPage />
+                </ProtectedLayout>
+              }
+            />
+
+            <Route
+              path="/whatsapp"
+              element={
+                <ProtectedLayout>
+                  <WhatsAppChatPage />
                 </ProtectedLayout>
               }
             />

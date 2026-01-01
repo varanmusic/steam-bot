@@ -14,6 +14,7 @@ from apps.users.views import UserViewSet, LoginView, LogoutView, RegisterView
 from apps.customers.views import CustomerViewSet
 from apps.orders.views import OrderViewSet
 from apps.reports.views import ReportViewSet
+from apps.messages.whatsapp_views import WhatsAppConnectionViewSet
 
 # API Root View
 def api_root(request):
@@ -59,6 +60,7 @@ router.register(r'users', UserViewSet, basename='user')
 router.register(r'customers', CustomerViewSet, basename='customer')
 router.register(r'orders', OrderViewSet, basename='order')
 router.register(r'reports', ReportViewSet, basename='report')
+router.register(r'whatsapp', WhatsAppConnectionViewSet, basename='whatsapp')
 
 urlpatterns = [
     # Root API

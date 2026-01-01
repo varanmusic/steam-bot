@@ -37,8 +37,8 @@ const Sidebar = () => {
       icon: <FileTextOutlined />,
     },
     {
-      key: '/messages',
-      label: <Link to="/messages">پیام‌ها</Link>,
+      key: '/whatsapp',
+      label: <Link to="/whatsapp">واتساپ</Link>,
       icon: <MessageOutlined />,
     },
     {

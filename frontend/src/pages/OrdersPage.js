@@ -161,9 +161,11 @@ const OrdersPage = () => {
   ];
 
   return (
-    <div style={{ direction: 'rtl' }}>
+    <div style={{ direction: 'rtl', fontFamily: "'Vazir', 'Arial', sans-serif" }}>
       <div style={{ marginBottom: '24px' }}>
-        <h1>مدیریت سفارشات</h1>
+        <h1 style={{ fontFamily: "'Vazir', 'Arial', sans-serif", direction: 'rtl', textAlign: 'right' }}>
+          مدیریت سفارشات
+        </h1>
       </div>
 
       <Row gutter={16} style={{ marginBottom: '24px' }}>

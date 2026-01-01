@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Row, Col, LineChart, BarChart, PieChart, Statistic, Button, Spin } from 'antd';
+import { Card, Row, Col, Statistic, Spin } from 'antd';
 import { customerAPI, orderAPI } from '../api/endpoints';
 
 const ReportsPage = () => {
@@ -32,9 +32,11 @@ const ReportsPage = () => {
   }, []);
 
   return (
-    <div style={{ direction: 'rtl' }}>
+    <div style={{ direction: 'rtl', fontFamily: "'Vazir', 'Arial', sans-serif" }}>
       <div style={{ marginBottom: '24px' }}>
-        <h1>گزارشات و تحلیل‌ها</h1>
+        <h1 style={{ fontFamily: "'Vazir', 'Arial', sans-serif", direction: 'rtl', textAlign: 'right' }}>
+          گزارشات و تحلیل‌ها
+        </h1>
       </div>
 
       <Spin spinning={loading}>

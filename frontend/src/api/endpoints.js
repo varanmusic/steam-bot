@@ -51,3 +51,15 @@ export const messageAPI = {
   delete: (id) => api.delete(`/messages/${id}/`),
   send: (id) => api.post(`/messages/${id}/send/`),
 };
+
+// WhatsApp APIs
+export const whatsappAPI = {
+  status: () => api.get('/whatsapp/status/'),
+  initialize: () => api.post('/whatsapp/initialize/'),
+  connect: (data) => api.post('/whatsapp/connect/', data),
+  disconnect: () => api.post('/whatsapp/disconnect/'),
+  qrCode: () => api.get('/whatsapp/qr_code/'),
+  testConnection: () => api.post('/whatsapp/test_connection/'),
+  getChats: () => api.get('/whatsapp/chats/'),
+  sendMessage: (data) => api.post('/whatsapp/send_message/', data),
+};
