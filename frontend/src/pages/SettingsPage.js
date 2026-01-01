@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Card,
   Form,
@@ -19,7 +19,6 @@ import {
   Result,
   Descriptions,
   Radio,
-  Spin,
   Image,
 } from 'antd';
 import {
@@ -39,11 +38,9 @@ import {
   ReloadOutlined,
 } from '@ant-design/icons';
 import { whatsappAPI } from '../api/endpoints';
-import io from 'socket.io-client';
 
 const { Title, Paragraph, Text } = Typography;
 const { TextArea } = Input;
-const { Panel } = Collapse;
 
 const SettingsPage = () => {
   const [form] = Form.useForm();
@@ -56,6 +53,12 @@ const SettingsPage = () => {
   const [sessionId, setSessionId] = useState(null);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const currentStep = 0;
+  const whatsappStatusRef = useRef(whatsappStatus);
+
+  // Keep ref in sync with state
+  useEffect(() => {
+    whatsappStatusRef.current = whatsappStatus;
+  }, [whatsappStatus]);
 
   useEffect(() => {
     const savedSettings = localStorage.getItem('whatsapp_settings');
@@ -69,49 +72,30 @@ const SettingsPage = () => {
     }
     checkWhatsAppStatus();
     
-    // Connect to Socket.io for real-time updates
-    const socket = io('http://localhost:3001', {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionDelay: 1000,
-    });
-    
-    socket.on('connect', () => {
-      console.log('Socket.io connected');
-    });
-    
-    socket.on('status', (data) => {
-      if (data && data.status) {
-        setWhatsappStatus(data.status);
-        if (data.status === 'connected') {
-          message.success('واتساپ با موفقیت متصل شد!');
-          checkWhatsAppStatus();
-        }
-      }
-    });
-    
-    socket.on('qr_code', (data) => {
-      if (data && data.qr_code) {
-        setQrCode(data.qr_code);
-      }
-    });
-    
-    socket.on('disconnect', () => {
-      console.log('Socket.io disconnected');
-    });
-    
-    socket.on('error', (error) => {
-      console.error('Socket.io error:', error);
-    });
-    
-    // Fallback polling if socket fails
+    // Polling for status updates (socket.io-client is optional)
+    // To enable real-time updates, install: npm install socket.io-client
     const statusInterval = setInterval(() => {
       checkWhatsAppStatus();
-    }, 10000);
+    }, 3000);
+    
+    // Also check for QR code updates
+    const qrInterval = setInterval(async () => {
+      const currentStatus = whatsappStatusRef.current;
+      if (currentStatus === 'qr_ready' || currentStatus === 'connecting') {
+        try {
+          const qrRes = await whatsappAPI.qrCode();
+          if (qrRes.data && qrRes.data.qr_code) {
+            setQrCode(qrRes.data.qr_code);
+          }
+        } catch (error) {
+          // QR not ready yet, ignore
+        }
+      }
+    }, 2000);
     
     return () => {
-      socket.disconnect();
       clearInterval(statusInterval);
+      clearInterval(qrInterval);
     };
   }, [form]);
 
@@ -124,7 +108,10 @@ const SettingsPage = () => {
         setWhatsappStatus('connected');
       }
     } catch (error) {
-      console.error('Error checking status:', error);
+      // Only log non-503 errors to reduce console spam when backend is unavailable
+      if (error.response?.status !== 503) {
+        console.error('Error checking status:', error);
+      }
     } finally {
       setCheckingStatus(false);
     }
@@ -345,47 +332,67 @@ const SettingsPage = () => {
           style={{ marginBottom: '24px' }}
         />
         
-        <Collapse defaultActiveKey={['1']} style={{ marginTop: '16px' }}>
-          <Panel header="روش ۱: اتصال از طریق QR Code (واتساپ وب)" key="1">
-            <Paragraph>
-              <Text strong>این روش برای اتصال واتساپ وب استفاده می‌شود:</Text>
-            </Paragraph>
-            <ol style={{ paddingRight: '20px', lineHeight: '2' }}>
-              <li>روی دکمه "ایجاد QR Code" کلیک کنید</li>
-              <li>QR Code نمایش داده شده را با واتساپ موبایل خود اسکن کنید</li>
-              <li>واتساپ وب به صورت خودکار متصل می‌شود</li>
-              <li>پس از اتصال موفق، می‌توانید از واتساپ استفاده کنید</li>
-            </ol>
-            <Alert
-              message="نکته"
-              description="QR Code هر 5 دقیقه یکبار منقضی می‌شود. در صورت نیاز دوباره ایجاد کنید."
-              type="info"
-              style={{ marginTop: '16px' }}
-            />
-          </Panel>
-          
-          <Panel header="روش ۲: اتصال از طریق شماره تلفن" key="2">
-            <Paragraph>
-              <Text strong>برای اتصال مستقیم با شماره تلفن:</Text>
-            </Paragraph>
-            <ul style={{ paddingRight: '20px', lineHeight: '2' }}>
-              <li>شماره تلفن واتساپ خود را وارد کنید</li>
-              <li>کد تأیید ارسال شده را وارد کنید</li>
-              <li>اتصال برقرار می‌شود</li>
-            </ul>
-          </Panel>
-          
-          <Panel header="روش ۳: اتصال از طریق API" key="3">
-            <Paragraph>
-              <Text strong>برای اتصال با API Key:</Text>
-            </Paragraph>
-            <ul style={{ paddingRight: '20px', lineHeight: '2' }}>
-              <li>API Key و Instance ID را از پنل واتساپ Business دریافت کنید</li>
-              <li>اطلاعات را در فیلدهای مربوطه وارد کنید</li>
-              <li>روی دکمه "اتصال" کلیک کنید</li>
-            </ul>
-          </Panel>
-        </Collapse>
+        <Collapse 
+          defaultActiveKey={['1']} 
+          style={{ marginTop: '16px' }}
+          items={[
+            {
+              key: '1',
+              label: 'روش ۱: اتصال از طریق QR Code (واتساپ وب)',
+              children: (
+                <>
+                  <Paragraph>
+                    <Text strong>این روش برای اتصال واتساپ وب استفاده می‌شود:</Text>
+                  </Paragraph>
+                  <ol style={{ paddingRight: '20px', lineHeight: '2' }}>
+                    <li>روی دکمه "ایجاد QR Code" کلیک کنید</li>
+                    <li>QR Code نمایش داده شده را با واتساپ موبایل خود اسکن کنید</li>
+                    <li>واتساپ وب به صورت خودکار متصل می‌شود</li>
+                    <li>پس از اتصال موفق، می‌توانید از واتساپ استفاده کنید</li>
+                  </ol>
+                  <Alert
+                    message="نکته"
+                    description="QR Code هر 5 دقیقه یکبار منقضی می‌شود. در صورت نیاز دوباره ایجاد کنید."
+                    type="info"
+                    style={{ marginTop: '16px' }}
+                  />
+                </>
+              ),
+            },
+            {
+              key: '2',
+              label: 'روش ۲: اتصال از طریق شماره تلفن',
+              children: (
+                <>
+                  <Paragraph>
+                    <Text strong>برای اتصال مستقیم با شماره تلفن:</Text>
+                  </Paragraph>
+                  <ul style={{ paddingRight: '20px', lineHeight: '2' }}>
+                    <li>شماره تلفن واتساپ خود را وارد کنید</li>
+                    <li>کد تأیید ارسال شده را وارد کنید</li>
+                    <li>اتصال برقرار می‌شود</li>
+                  </ul>
+                </>
+              ),
+            },
+            {
+              key: '3',
+              label: 'روش ۳: اتصال از طریق API',
+              children: (
+                <>
+                  <Paragraph>
+                    <Text strong>برای اتصال با API Key:</Text>
+                  </Paragraph>
+                  <ul style={{ paddingRight: '20px', lineHeight: '2' }}>
+                    <li>API Key و Instance ID را از پنل واتساپ Business دریافت کنید</li>
+                    <li>اطلاعات را در فیلدهای مربوطه وارد کنید</li>
+                    <li>روی دکمه "اتصال" کلیک کنید</li>
+                  </ul>
+                </>
+              ),
+            },
+          ]}
+        />
       </Card>
 
       {/* وضعیت اتصال */}
@@ -744,7 +751,7 @@ const SettingsPage = () => {
       ),
       children: (
         <Card>
-          <Form layout="vertical" onFinish={handleSave}>
+          <Form form={form} layout="vertical" onFinish={handleSave}>
             <Form.Item
               name="system_name"
               label="نام سیستم"
@@ -802,7 +809,7 @@ const SettingsPage = () => {
       ),
       children: (
         <Card>
-          <Form layout="vertical" onFinish={handleSave}>
+          <Form form={form} layout="vertical" onFinish={handleSave}>
             <Form.Item
               name="email_notifications"
               label="اعلان‌های ایمیل"

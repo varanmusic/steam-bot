@@ -29,23 +29,32 @@ function initializeWhatsApp() {
     return whatsappClient;
   }
 
+  // Puppeteer configuration
+  const puppeteerOptions = {
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--single-process',
+      '--disable-gpu'
+    ]
+  };
+
+  // Use custom Chrome/Chromium path if provided
+  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+    puppeteerOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+    console.log('Using custom Chromium path:', process.env.PUPPETEER_EXECUTABLE_PATH);
+  }
+
   whatsappClient = new Client({
     authStrategy: new LocalAuth({
       dataPath: './whatsapp-session'
     }),
-    puppeteer: {
-      headless: true,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-accelerated-2d-canvas',
-        '--no-first-run',
-        '--no-zygote',
-        '--single-process',
-        '--disable-gpu'
-      ]
-    }
+    puppeteer: puppeteerOptions
   });
 
   // QR Code event
